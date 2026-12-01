@@ -22,11 +22,11 @@ def health():
 
 @app.post("/api/auth/signup", response_model=schemas.TokenOut, status_code=201)
 def signup(payload: schemas.SignupIn, db: Session = Depends(get_db)):
+   
     email = payload.email.lower()
     if payload.role not in {"student", "invigilator"}:
         raise HTTPException(422, "Role must be student or invigilator")
-    if payload.role == "invigilator":
-        raise HTTPException(403, "Invigilator accounts must be created by the institution administrator")
+
     if db.scalar(select(models.User).where(models.User.email == email)):
         raise HTTPException(409, "An account with this email already exists")
     user = models.User(name=payload.name.strip(), email=email, password_hash=hash_password(payload.password), role=payload.role, institution=payload.institution, class_name=payload.class_name, roll_no=payload.roll_no)
